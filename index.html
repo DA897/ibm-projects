@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IBM Watson Code Assistant for Z — Pilot Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+/* ─── Carbon Design Tokens ──────────────────────────────────────────── */
+:root {
+  --cds-background:          #ffffff;
+  --cds-layer-01:            #f4f4f4;
+  --cds-layer-02:            #e0e0e0;
+  --cds-text-primary:        #161616;
+  --cds-text-secondary:      #525252;
+  --cds-text-inverse:        #ffffff;
+  --cds-link-primary:        #0f62fe;
+  --cds-focus:               #0f62fe;
+  --cds-border-subtle:       #e0e0e0;
+  --cds-border-strong:       #8d8d8d;
+  --cds-interactive:         #0f62fe;
+  --cds-highlight:           #d0e2ff;
+  --cds-support-success:     #24a148;
+  --cds-support-warning:     #f1c21b;
+  --cds-support-error:       #da1e28;
+  --cds-support-info:        #0043ce;
+  /* IBM Blue palette */
+  --ibm-blue-10:  #edf5ff;
+  --ibm-blue-20:  #d0e2ff;
+  --ibm-blue-30:  #a6c8ff;
+  --ibm-blue-40:  #78a9ff;
+  --ibm-blue-50:  #4589ff;
+  --ibm-blue-60:  #0f62fe;
+  --ibm-blue-70:  #0043ce;
+  --ibm-blue-80:  #002d9c;
+  --ibm-blue-90:  #001d6c;
+  --ibm-blue-100: #001141;
+  /* IBM Gray scale */
+  --ibm-gray-10:  #f4f4f4;
+  --ibm-gray-20:  #e0e0e0;
+  --ibm-gray-30:  #c6c6c6;
+  --ibm-gray-40:  #a8a8a8;
+  --ibm-gray-50:  #8d8d8d;
+  --ibm-gray-60:  #6f6f6f;
+  --ibm-gray-70:  #525252;
+  --ibm-gray-80:  #393939;
+  --ibm-gray-90:  #262626;
+  --ibm-gray-100: #161616;
+  /* Carbon spacing */
+  --sp-01: 0.125rem; --sp-02: 0.25rem;  --sp-03: 0.5rem;
+  --sp-04: 0.75rem;  --sp-05: 1rem;     --sp-06: 1.5rem;
+  --sp-07: 2rem;     --sp-08: 2.5rem;   --sp-09: 3rem;
+  --sp-10: 4rem;     --sp-11: 5rem;     --sp-12: 6rem;
+}
+
+/* ─── Reset & Base ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--cds-text-primary);
+  background: var(--cds-background);
+}
+img, svg { display: block; max-width: 100%; }
+a { color: var(--cds-link-primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+ul { list-style: none; }
+
+/* ─── Accessibility: Skip link ──────────────────────────────────────── */
+.skip-link {
+  position: absolute; top: -100%; left: var(--sp-05);
+  background: var(--ibm-blue-60); color: #fff;
+  padding: var(--sp-03) var(--sp-05); font-size: 0.875rem;
+  border-radius: 0 0 4px 4px; z-index: 9999;
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 0; outline: 2px solid var(--cds-focus); outline-offset: 2px; }
+
+/* ─── Focus visible ─────────────────────────────────────────────────── */
+:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+/* ─── Typography ────────────────────────────────────────────────────── */
+.label-01   { font-size: 0.75rem;  font-weight: 400; letter-spacing: 0.32px; line-height: 1.333; }
+.body-01    { font-size: 0.875rem; font-weight: 400; line-height: 1.429; }
+.body-02    { font-size: 1rem;     font-weight: 400; line-height: 1.5; }
+.heading-01 { font-size: 0.875rem; font-weight: 600; line-height: 1.286; }
+.heading-02 { font-size: 1rem;     font-weight: 600; line-height: 1.375; }
+.heading-03 { font-size: 1.25rem;  font-weight: 400; line-height: 1.4; }
+.heading-04 { font-size: 1.75rem;  font-weight: 400; line-height: 1.286; }
+.heading-05 { font-size: 2rem;     font-weight: 300; line-height: 1.25; }
+.heading-06 { font-size: 2.625rem; font-weight: 300; line-height: 1.199; }
+.heading-07 { font-size: 3.375rem; font-weight: 300; line-height: 1.111; }
+
+/* ─── Grid ──────────────────────────────────────────────────────────── */
+.container {
+  width: 100%; max-width: 1312px;
+  margin: 0 auto;
+  padding: 0 var(--sp-05);
+}
+@media (min-width: 672px)  { .container { padding: 0 var(--sp-07); } }
+@media (min-width: 1056px) { .container { padding: 0 var(--sp-10); } }
+
+.grid { display: grid; gap: var(--sp-05); }
+.grid-2 { grid-template-columns: 1fr; }
+.grid-3 { grid-template-columns: 1fr; }
+.grid-4 { grid-template-columns: 1fr; }
+@media (min-width: 672px) {
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1056px) {
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ─── Scroll Reveal ─────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ─── Header ────────────────────────────────────────────────────────── */
+header {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--ibm-gray-100);
+  border-bottom: 1px solid var(--ibm-gray-80);
+  height: 3rem;
+}
+.header-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 100%; max-width: 1312px;
+  margin: 0 auto; padding: 0 var(--sp-05);
+}
+@media (min-width: 1056px) { .header-inner { padding: 0 var(--sp-10); } }
+.logo {
+  display: flex; align-items: center; gap: var(--sp-04);
+  color: #fff; font-size: 0.875rem; font-weight: 500;
+  letter-spacing: 0.16px; white-space: nowrap;
+}
+.logo svg { width: 52px; height: 20px; flex-shrink: 0; }
+.logo-divider { width: 1px; height: 16px; background: var(--ibm-gray-70); }
+nav[aria-label="Primary navigation"] ul { display: flex; gap: var(--sp-01); }
+nav[aria-label="Primary navigation"] a {
+  color: var(--ibm-gray-30);
+  font-size: 0.875rem; padding: 0 var(--sp-04);
+  height: 3rem; display: flex; align-items: center;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+nav[aria-label="Primary navigation"] a:hover,
+nav[aria-label="Primary navigation"] a.active {
+  color: #fff; border-bottom-color: var(--ibm-blue-60);
+  text-decoration: none;
+}
+.nav-mobile-hide { display: none; }
+@media (min-width: 672px) { .nav-mobile-hide { display: flex; } }
+
+/* ─── Hero ──────────────────────────────────────────────────────────── */
+#hero {
+  background: linear-gradient(135deg, var(--ibm-blue-100) 0%, var(--ibm-blue-80) 50%, var(--ibm-blue-70) 100%);
+  padding: var(--sp-11) 0 var(--sp-10);
+  color: #fff;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: var(--sp-03);
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 24px; padding: var(--sp-02) var(--sp-04);
+  font-size: 0.75rem; font-weight: 500; letter-spacing: 0.48px;
+  text-transform: uppercase; margin-bottom: var(--sp-06);
+}
+.hero-eyebrow-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ibm-blue-40);
+}
+#hero h1 {
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  font-weight: 300; line-height: 1.1;
+  margin-bottom: var(--sp-06);
+  max-width: 700px;
+}
+#hero h1 strong { font-weight: 600; color: var(--ibm-blue-30); }
+.hero-desc {
+  font-size: 1.125rem; font-weight: 300;
+  line-height: 1.6; max-width: 560px;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: var(--sp-08);
+}
+.btn-group { display: flex; gap: var(--sp-04); flex-wrap: wrap; margin-bottom: var(--sp-10); }
+.btn {
+  display: inline-flex; align-items: center; gap: var(--sp-03);
+  padding: 0.875rem var(--sp-07); font-size: 0.875rem;
+  font-family: inherit; font-weight: 500; cursor: pointer;
+  border: 1px solid transparent; transition: background 0.2s, border-color 0.2s;
+  text-decoration: none;
+}
+.btn-primary { background: var(--ibm-blue-60); color: #fff; border-color: var(--ibm-blue-60); }
+.btn-primary:hover { background: var(--ibm-blue-70); border-color: var(--ibm-blue-70); text-decoration: none; }
+.btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,0.5); }
+.btn-ghost:hover { background: rgba(255,255,255,0.1); text-decoration: none; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-05); max-width: 560px; }
+.hero-stat { border-left: 2px solid var(--ibm-blue-40); padding-left: var(--sp-04); }
+.hero-stat-num { font-size: 2rem; font-weight: 300; line-height: 1; color: #fff; }
+.hero-stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: var(--sp-02); }
+
+/* ─── Section shell ─────────────────────────────────────────────────── */
+section { padding: var(--sp-10) 0; }
+section:nth-child(even) { background: var(--cds-layer-01); }
+.section-tag {
+  display: inline-block;
+  font-size: 0.75rem; font-weight: 500; letter-spacing: 0.48px;
+  text-transform: uppercase; color: var(--ibm-blue-60);
+  margin-bottom: var(--sp-04);
+}
+.section-title {
+  font-size: clamp(1.5rem, 3vw, 2.625rem);
+  font-weight: 300; line-height: 1.2;
+  color: var(--cds-text-primary); margin-bottom: var(--sp-05);
+}
+.section-desc {
+  font-size: 1rem; color: var(--cds-text-secondary);
+  max-width: 640px; margin-bottom: var(--sp-07);
+  line-height: 1.65;
+}
+
+/* ─── Pilot Overview (2-col) ────────────────────────────────────────── */
+#overview .overview-grid {
+  display: grid; grid-template-columns: 1fr;
+  gap: var(--sp-07);
+}
+@media (min-width: 1056px) {
+  #overview .overview-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+.overview-card {
+  background: var(--cds-background);
+  border-left: 3px solid var(--ibm-blue-60);
+  padding: var(--sp-06);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.overview-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+.overview-card h3 { font-size: 1rem; font-weight: 600; color: var(--ibm-blue-60); margin-bottom: var(--sp-04); }
+.overview-card p { font-size: 0.9375rem; color: var(--cds-text-secondary); line-height: 1.65; }
+
+/* ─── Investment cards ──────────────────────────────────────────────── */
+.inv-card {
+  padding: var(--sp-07);
+  border: 1px solid var(--cds-border-subtle);
+  border-top: 3px solid var(--ibm-blue-60);
+  background: var(--cds-background);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.inv-card.client-card { border-top-color: var(--ibm-gray-50); }
+.inv-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+.inv-card h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: var(--sp-05); color: var(--cds-text-primary); }
+.inv-card ul { display: flex; flex-direction: column; gap: var(--sp-03); }
+.inv-card li { display: flex; gap: var(--sp-04); align-items: flex-start; font-size: 0.9375rem; color: var(--cds-text-secondary); }
+.inv-card li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--ibm-blue-60); flex-shrink: 0; margin-top: 0.5rem; }
+
+/* ─── Phase Tabs ────────────────────────────────────────────────────── */
+#phases { background: var(--ibm-gray-100); color: #fff; }
+#phases .section-title { color: #fff; }
+#phases .section-desc { color: rgba(255,255,255,0.7); }
+#phases .section-tag { color: var(--ibm-blue-40); }
+
+.progress-bar {
+  display: flex; align-items: center;
+  margin-bottom: var(--sp-07); overflow-x: auto;
+  padding-bottom: var(--sp-03);
+}
+.progress-step { display: flex; align-items: center; flex-shrink: 0; }
+.progress-step-circle {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8125rem; font-weight: 600;
+  background: var(--ibm-gray-80); color: var(--ibm-gray-40);
+  border: 2px solid var(--ibm-gray-70); transition: all 0.3s; flex-shrink: 0;
+}
+.progress-step.active .progress-step-circle { background: var(--ibm-blue-60); color: #fff; border-color: var(--ibm-blue-60); }
+.progress-step.done   .progress-step-circle { background: var(--ibm-blue-80); color: var(--ibm-blue-30); border-color: var(--ibm-blue-80); }
+.progress-step-label {
+  font-size: 0.75rem; font-weight: 500; color: var(--ibm-gray-40);
+  margin-left: var(--sp-03); white-space: nowrap; letter-spacing: 0.16px;
+  transition: color 0.3s;
+}
+.progress-step.active .progress-step-label { color: #fff; }
+.progress-step.done   .progress-step-label { color: var(--ibm-gray-30); }
+.progress-connector {
+  height: 2px; width: 40px; flex-shrink: 0;
+  background: var(--ibm-gray-70); margin: 0 var(--sp-03); transition: background 0.3s;
+}
+
+[role="tablist"] {
+  display: flex; border-bottom: 1px solid var(--ibm-gray-70);
+  margin-bottom: var(--sp-07); overflow-x: auto;
+}
+[role="tab"] {
+  flex-shrink: 0; padding: var(--sp-04) var(--sp-06);
+  font-size: 0.875rem; font-weight: 500; font-family: inherit;
+  background: transparent; color: var(--ibm-gray-40);
+  border: none; border-bottom: 2px solid transparent;
+  cursor: pointer; transition: color 0.2s, border-color 0.2s; white-space: nowrap;
+}
+[role="tab"]:hover { color: #fff; }
+[role="tab"][aria-selected="true"] { color: #fff; border-bottom-color: var(--ibm-blue-60); }
+[role="tabpanel"] { display: none; }
+[role="tabpanel"].active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+[role="tabpanel"].active { animation: fadeUp 0.35s ease forwards; }
+
+.tab-panel-inner {
+  display: grid; grid-template-columns: 1fr; gap: var(--sp-07);
+}
+@media (min-width: 1056px) {
+  .tab-panel-inner { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+.tab-panel-content h3 { font-size: 1.375rem; font-weight: 400; color: #fff; margin-bottom: var(--sp-05); }
+.tab-panel-content p { font-size: 0.9375rem; color: rgba(255,255,255,0.75); line-height: 1.65; margin-bottom: var(--sp-05); }
+.tab-outcomes {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1); padding: var(--sp-05);
+}
+.tab-outcomes h4 {
+  font-size: 0.75rem; font-weight: 600; color: var(--ibm-blue-40);
+  letter-spacing: 0.48px; text-transform: uppercase; margin-bottom: var(--sp-04);
+}
+.tab-outcomes li {
+  font-size: 0.875rem; color: rgba(255,255,255,0.75);
+  padding: var(--sp-03) 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+  display: flex; gap: var(--sp-03); align-items: flex-start;
+}
+.tab-outcomes li:last-child { border-bottom: none; }
+.tab-outcomes li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--ibm-blue-40); flex-shrink: 0; margin-top: 0.5rem; }
+.tab-duration {
+  display: inline-flex; align-items: center; gap: var(--sp-03);
+  background: var(--ibm-blue-80); color: var(--ibm-blue-30);
+  padding: var(--sp-02) var(--sp-04); font-size: 0.75rem;
+  font-weight: 600; margin-bottom: var(--sp-05);
+}
+
+/* ─── Mock chat UI ──────────────────────────────────────────────────── */
+.mock-ui {
+  background: var(--ibm-gray-90); border: 1px solid var(--ibm-gray-80);
+  padding: var(--sp-05); display: flex; flex-direction: column;
+  gap: var(--sp-04); min-height: 280px;
+}
+.mock-ui-header {
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.6875rem;
+  color: var(--ibm-gray-40); padding-bottom: var(--sp-04);
+  border-bottom: 1px solid var(--ibm-gray-80);
+}
+.mock-msg { max-width: 88%; padding: var(--sp-03) var(--sp-04); font-size: 0.8125rem; line-height: 1.55; }
+.mock-msg.user { background: var(--ibm-blue-60); color: #fff; align-self: flex-end; }
+.mock-msg.assistant { background: var(--ibm-gray-80); color: rgba(255,255,255,0.85); align-self: flex-start; }
+.mock-msg.system {
+  background: rgba(36,161,72,0.12); border-left: 2px solid var(--cds-support-success);
+  color: rgba(255,255,255,0.7); font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem; align-self: flex-start; max-width: 100%;
+}
+
+/* ─── Candidate Characteristics ─────────────────────────────────────── */
+.char-card {
+  padding: var(--sp-06); border: 1px solid var(--cds-border-subtle);
+  border-top: 3px solid var(--ibm-blue-60); background: var(--cds-layer-01);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.char-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.07); }
+.char-card h3 { font-size: 1rem; font-weight: 600; color: var(--ibm-blue-60); margin-bottom: var(--sp-04); }
+.char-card ul { display: flex; flex-direction: column; gap: var(--sp-03); }
+.char-card li { font-size: 0.875rem; color: var(--cds-text-secondary); display: flex; gap: var(--sp-03); align-items: flex-start; }
+.char-card li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--ibm-blue-60); flex-shrink: 0; margin-top: 0.45rem; }
+
+/* ─── Success Criteria ──────────────────────────────────────────────── */
+#criteria { background: var(--cds-layer-01); }
+.criteria-section {
+  padding: var(--sp-06); border: 1px solid var(--cds-border-subtle);
+  background: var(--cds-background); transition: transform 0.2s, box-shadow 0.2s;
+}
+.criteria-section:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+.criteria-section h3 {
+  font-size: 1rem; font-weight: 600; color: var(--cds-text-primary);
+  margin-bottom: var(--sp-04); padding-bottom: var(--sp-03);
+  border-bottom: 2px solid var(--ibm-blue-60);
+}
+.criteria-section ul { display: flex; flex-direction: column; gap: var(--sp-03); }
+.criteria-section li { font-size: 0.875rem; color: var(--cds-text-secondary); display: flex; gap: var(--sp-03); line-height: 1.55; }
+.criteria-section li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--ibm-blue-60); flex-shrink: 0; margin-top: 0.45rem; }
+.criteria-badge {
+  display: inline-block; padding: var(--sp-02) var(--sp-04);
+  font-size: 0.75rem; font-weight: 600; background: var(--ibm-blue-10);
+  color: var(--ibm-blue-70); margin-bottom: var(--sp-07);
+  border: 1px solid var(--ibm-blue-30);
+}
+.outcome-tags { display: flex; flex-wrap: wrap; gap: var(--sp-03); margin-top: var(--sp-07); }
+.outcome-tag {
+  padding: var(--sp-03) var(--sp-05); font-size: 0.8125rem; font-weight: 500;
+  background: var(--ibm-blue-60); color: #fff; position: relative;
+}
+.outcome-tag[data-tooltip]::after {
+  content: attr(data-tooltip); position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%); background: var(--ibm-gray-100); color: #fff;
+  padding: var(--sp-03) var(--sp-04); font-size: 0.75rem; white-space: nowrap;
+  pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 10;
+}
+.outcome-tag:hover[data-tooltip]::after { opacity: 1; }
+
+/* ─── Footer ────────────────────────────────────────────────────────── */
+footer {
+  background: var(--ibm-gray-100); color: rgba(255,255,255,0.7);
+  padding: var(--sp-09) 0 var(--sp-06); border-top: 1px solid var(--ibm-gray-80);
+}
+.footer-inner { display: grid; grid-template-columns: 1fr; gap: var(--sp-07); }
+@media (min-width: 672px) { .footer-inner { grid-template-columns: 2fr 1fr; } }
+.footer-brand { display: flex; align-items: center; gap: var(--sp-04); margin-bottom: var(--sp-04); }
+.footer-brand svg { width: 40px; height: 16px; }
+.footer-brand span { font-size: 0.875rem; font-weight: 500; color: #fff; }
+footer p { font-size: 0.8125rem; line-height: 1.6; }
+footer .badge {
+  display: inline-block; margin-top: var(--sp-04);
+  padding: var(--sp-02) var(--sp-04); font-size: 0.6875rem;
+  background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6);
+  border: 1px solid rgba(255,255,255,0.15); letter-spacing: 0.48px;
+}
+.footer-copyright {
+  margin-top: var(--sp-07); padding-top: var(--sp-05);
+  border-top: 1px solid var(--ibm-gray-80);
+  font-size: 0.75rem; color: var(--ibm-gray-50);
+}
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- ─── Header ─────────────────────────────────────────────────────── -->
+<header role="banner">
+  <div class="header-inner">
+    <a href="#hero" class="logo" aria-label="IBM home">
+      <svg viewBox="0 0 52 20" fill="none" aria-hidden="true" focusable="false">
+        <rect x="0"  y="0"  width="52" height="2.5" fill="#fff"/>
+        <rect x="4"  y="4"  width="44" height="2.5" fill="#fff"/>
+        <rect x="4"  y="8"  width="44" height="2.5" fill="#fff"/>
+        <rect x="0"  y="12" width="52" height="2.5" fill="#fff"/>
+        <rect x="4"  y="16" width="17" height="2.5" fill="#fff"/>
+        <rect x="31" y="16" width="17" height="2.5" fill="#fff"/>
+      </svg>
+      <div class="logo-divider" aria-hidden="true"></div>
+      <span>Watson Code Assistant for Z</span>
+    </a>
+    <nav class="nav-mobile-hide" aria-label="Primary navigation">
+      <ul role="list">
+        <li><a href="#overview"        class="nav-link">Overview</a></li>
+        <li><a href="#investment"      class="nav-link">Investment</a></li>
+        <li><a href="#phases"          class="nav-link">Program</a></li>
+        <li><a href="#characteristics" class="nav-link">Eligibility</a></li>
+        <li><a href="#criteria"        class="nav-link">Success</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ─── Main ──────────────────────────────────────────────────────── -->
+<main id="main-content">
+
+  <!-- Hero -->
+  <section id="hero" aria-labelledby="hero-heading">
+    <div class="container">
+      <div class="hero-eyebrow" aria-label="IBM Client Engineering Pilot Program badge">
+        <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+        IBM Client Engineering · Pilot Program · 2024
+      </div>
+      <h1 id="hero-heading" class="reveal">
+        <strong>Watson Code Assistant</strong><br>for Z
+      </h1>
+      <p class="hero-desc reveal reveal-delay-1">
+        A no-cost IBM multi-disciplinary team and expertise to jointly innovate and
+        rapidly prove generative AI solutions to your mainframe modernization needs,
+        leveraging watsonx.
+      </p>
+      <div class="btn-group reveal reveal-delay-2">
+        <a href="#phases" class="btn btn-primary">
+          Explore the Program
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M8.293 2.293 13.586 7.5H1v1h12.586l-5.293 5.207.707.707L15.414 8 9 1.586l-.707.707z"/>
+          </svg>
+        </a>
+        <a href="#criteria" class="btn btn-ghost">View Success Criteria</a>
+      </div>
+      <div class="hero-stats reveal reveal-delay-3" role="list" aria-label="Pilot team highlights">
+        <div class="hero-stat" role="listitem">
+          <div class="hero-stat-num">1000+</div>
+          <div class="hero-stat-label">AI Engineers</div>
+        </div>
+        <div class="hero-stat" role="listitem">
+          <div class="hero-stat-num">100s</div>
+          <div class="hero-stat-label">Domain &amp; Industry Experts</div>
+        </div>
+        <div class="hero-stat" role="listitem">
+          <div class="hero-stat-num">50+</div>
+          <div class="hero-stat-label">Countries Supported</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overview -->
+  <section id="overview" aria-labelledby="overview-heading">
+    <div class="container">
+      <span class="section-tag reveal">What is the Pilot?</span>
+      <h2 id="overview-heading" class="section-title reveal reveal-delay-1">
+        Jointly prove the value of<br>generative AI for mainframe
+      </h2>
+      <p class="section-desc reveal reveal-delay-2">
+        IBM's watsonx Pilot Program accelerates your path to AI-powered COBOL modernization
+        by co-creating real solutions with IBM experts — at no cost to you.
+      </p>
+      <div class="overview-grid">
+        <div class="overview-card reveal reveal-delay-1">
+          <h3>What do we offer?</h3>
+          <p>A no-cost IBM multi-disciplinary team and expertise to jointly innovate and rapidly
+             prove generative AI solutions to your business needs, leveraging watsonx.</p>
+        </div>
+        <div class="overview-card reveal reveal-delay-2">
+          <h3>What value do you get?</h3>
+          <p>A model that delivers the agreed upon pilot scope. Confidence that generative AI with
+             watsonx can deliver a technical solution to your compelling business needs with trust
+             and meeting your enterprise requirements.</p>
+        </div>
+        <div class="overview-card reveal reveal-delay-3">
+          <h3>What is your commitment?</h3>
+          <p>Your business and technology context, sponsorship, subject matter experts, and data.</p>
+        </div>
+        <div class="overview-card reveal reveal-delay-4">
+          <h3>Who supports this?</h3>
+          <p>AI Engineers, domain and industry experts, designers, developers, and business case
+             experts — all backed by IBM product &amp; research teams in 50+ countries.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Investment -->
+  <section id="investment" aria-labelledby="investment-heading">
+    <div class="container">
+      <span class="section-tag reveal">The Partnership</span>
+      <h2 id="investment-heading" class="section-title reveal reveal-delay-1">What each party brings</h2>
+      <div class="grid grid-2">
+        <div class="inv-card reveal reveal-delay-1">
+          <h3>IBM's Investment in You</h3>
+          <ul role="list">
+            <li>AI Engineers, domain/industry experts, designers, developers, and business case experts</li>
+            <li>Access to SaaS environment</li>
+            <li>Access to IBM Foundation models</li>
+            <li>Assets and best practices</li>
+            <li>Business Value Assessments</li>
+            <li>Supported by IBM product &amp; research teams</li>
+          </ul>
+        </div>
+        <div class="inv-card client-card reveal reveal-delay-2">
+          <h3>Your Commitment</h3>
+          <ul role="list">
+            <li>Active sponsorship bringing together business, data &amp; IT leaders</li>
+            <li>Subject Matter Experts on the use case and on your data</li>
+            <li>Access to data and systems (as needed)</li>
+            <li>Participation in a 30-minute feedback session</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phase Tabs -->
+  <section id="phases" aria-labelledby="phases-heading">
+    <div class="container">
+      <span class="section-tag reveal">Program Activities</span>
+      <h2 id="phases-heading" class="section-title reveal reveal-delay-1">
+        Watson Code Assistant for Z<br>Pilot Program
+      </h2>
+      <p class="section-desc reveal reveal-delay-2">
+        Three structured phases guide you from scoping through adoption — each with
+        clear deliverables and measurable outcomes.
+      </p>
+
+      <!-- Progress Bar (decorative, hidden from assistive tech) -->
+      <div class="progress-bar reveal reveal-delay-3" aria-hidden="true" id="phase-progress">
+        <div class="progress-step active" data-step="0">
+          <div class="progress-step-circle">1</div>
+          <span class="progress-step-label">Solution Workshop</span>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-step" data-step="1">
+          <div class="progress-step-circle">2</div>
+          <span class="progress-step-label">Pilot Build</span>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-step" data-step="2">
+          <div class="progress-step-circle">3</div>
+          <span class="progress-step-label">Transition</span>
+        </div>
+      </div>
+
+      <!-- Tab List -->
+      <div role="tablist" aria-label="Pilot program phases">
+        <button role="tab" id="tab-0" aria-selected="true"  aria-controls="panel-0" tabindex="0">Solution Workshop</button>
+        <button role="tab" id="tab-1" aria-selected="false" aria-controls="panel-1" tabindex="-1">Pilot Build</button>
+        <button role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1">Transition</button>
+      </div>
+
+      <!-- Panel 0: Solution Workshop -->
+      <div role="tabpanel" id="panel-0" aria-labelledby="tab-0" class="active">
+        <div class="tab-panel-inner">
+          <div class="tab-panel-content">
+            <div class="tab-duration">2–8 Hours</div>
+            <h3>Define Value &amp; Pilot Scope</h3>
+            <p>Collaborative workshops to align on use cases, explore data and solution approaches,
+               define scope and success criteria, and gain hands-on experience with Watson Code
+               Assistant for Z.</p>
+            <div class="tab-outcomes">
+              <h4>Outcomes</h4>
+              <ul role="list">
+                <li>Use cases identified &amp; aligned</li>
+                <li>Data and solution explored</li>
+                <li>Scope &amp; success criteria defined</li>
+                <li>Gained hands-on experience with WCAz</li>
+                <li>Develop and align on a pilot plan</li>
+              </ul>
+            </div>
+          </div>
+          <div role="img" aria-label="Solution workshop chat simulation showing scope analysis" class="mock-ui">
+            <div class="mock-ui-header">watsonx Code Assistant — Session Simulation</div>
+            <div class="mock-msg user">We have 80K lines of COBOL on Z/16. Where should we start?</div>
+            <div class="mock-msg assistant">Let's start with application discovery. I'll help identify candidate modules — targeting batch COBOL with &lt;20K LoC and minimal middleware dependencies.</div>
+            <div class="mock-msg system">▶ Scope analysis: 3 candidate apps identified · Est. effort: 4 weeks</div>
+            <div class="mock-msg user">Which gives the most business value first?</div>
+            <div class="mock-msg assistant">App B has the highest modernization ROI: low complexity, clear domain boundary, and direct VSAM access — ideal for a 5K LoC Transform pilot.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 1: Pilot Build -->
+      <div role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+        <div class="tab-panel-inner">
+          <div class="tab-panel-content">
+            <div class="tab-duration">4–6 Weeks</div>
+            <h3>Prove Value by Co-Creating with watsonx</h3>
+            <p>Iteratively build and validate the use case. IBM engineers work alongside your team
+               to set up environments, prepare data, tune models, and develop the business case.</p>
+            <div class="tab-outcomes">
+              <h4>Approach / Activities</h4>
+              <ul role="list">
+                <li>Setup dev and runtime environments</li>
+                <li>Identify, source, and prepare data</li>
+                <li>Define validation plan</li>
+                <li>Iteratively select models, tune, and validate</li>
+                <li>Develop business case input</li>
+                <li>Execute regular playbacks with sponsors &amp; stakeholders</li>
+              </ul>
+            </div>
+          </div>
+          <div role="img" aria-label="Pilot build refactor session showing code transformation" class="mock-ui">
+            <div class="mock-ui-header">WCAz Refactor — Live Session</div>
+            <div class="mock-msg user">Refactor PAYROLL-CALC into modular COBOL services</div>
+            <div class="mock-msg assistant">Analysing 4,800 LoC … Identified 6 logical segments: TAX-CALC, DEDUCTIONS, GROSS-NET, VALIDATION, OUTPUT, AUDIT.</div>
+            <div class="mock-msg system">✓ Validation: 98.4% functional equivalence · 0 critical deviations</div>
+            <div class="mock-msg user">Transform TAX-CALC to Java</div>
+            <div class="mock-msg assistant">Generated TaxCalculator.java (312 lines). Object-oriented, interoperable with existing COBOL application. Ready for review.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Transition -->
+      <div role="tabpanel" id="panel-2" aria-labelledby="tab-2">
+        <div class="tab-panel-inner">
+          <div class="tab-panel-content">
+            <div class="tab-duration">Post-Pilot</div>
+            <h3>Plan for Adoption</h3>
+            <p>Transfer knowledge, plan next steps, and build a roadmap for scaling generative AI
+               across your mainframe modernization journey.</p>
+            <div class="tab-outcomes">
+              <h4>Outcomes</h4>
+              <ul role="list">
+                <li>Knowledge transferred to your teams</li>
+                <li>Next steps planned for pilot use case</li>
+                <li>High-level generative AI adoption plan</li>
+                <li>Proposal from IBM for generative AI services</li>
+                <li>Identification of additional WCAz use cases</li>
+                <li>(Optional) Plan for more watsonx pilots</li>
+              </ul>
+            </div>
+          </div>
+          <div role="img" aria-label="Transition planning session with adoption roadmap" class="mock-ui">
+            <div class="mock-ui-header">Adoption Planning — Roadmap Session</div>
+            <div class="mock-msg user">What's the recommended path to scale this across our portfolio?</div>
+            <div class="mock-msg assistant">Based on your pilot results, I recommend a phased approach: Q1 — expand to 3 additional batch apps; Q2 — enable DB2 Batch patterns; Q3 — Transform programme for highest ROI apps.</div>
+            <div class="mock-msg system">▶ ROI projection: 40% reduction in developer effort by Q3 · 3 additional pilots identified</div>
+            <div class="mock-msg user">Generate adoption plan summary</div>
+            <div class="mock-msg assistant">Summary ready: team skill plan, toolchain integration checklist, governance framework, and executive presentation deck.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Candidate Characteristics -->
+  <section id="characteristics" aria-labelledby="characteristics-heading">
+    <div class="container">
+      <span class="section-tag reveal">Eligibility</span>
+      <h2 id="characteristics-heading" class="section-title reveal reveal-delay-1">
+        Candidate Application Characteristics
+      </h2>
+      <p class="section-desc reveal reveal-delay-2">
+        Not every application is a fit for a pilot. These guidelines help identify the best
+        candidates for rapid, high-confidence results.
+      </p>
+      <div class="grid grid-4">
+        <div class="char-card reveal reveal-delay-1">
+          <h3>Code Characteristics</h3>
+          <ul role="list">
+            <li>COBOL 6 or above (6.4 recommended for Java interop)</li>
+            <li>Understand: up to 50K lines of code</li>
+            <li>Refactor: up to 20K lines of code</li>
+            <li>Transform: up to 5K lines of code</li>
+            <li>Batch applications preferred</li>
+          </ul>
+        </div>
+        <div class="char-card reveal reveal-delay-2">
+          <h3>Privacy &amp; Security</h3>
+          <ul role="list">
+            <li>Use non-production code without IP or trade secrets</li>
+            <li>No Personally Identifiable Information (PII) in code</li>
+            <li>No IP addresses or host names in source</li>
+          </ul>
+        </div>
+        <div class="char-card reveal reveal-delay-3">
+          <h3>Application Profile</h3>
+          <ul role="list">
+            <li>Less complex applications — best for rapid piloting</li>
+            <li>COBOL-File (VSAM, Sequential) Batch preferred</li>
+            <li>COBOL-DB2 Batch also supported</li>
+            <li>Non-strategic, non-mission-critical</li>
+          </ul>
+        </div>
+        <div class="char-card reveal reveal-delay-4">
+          <h3>Dependencies</h3>
+          <ul role="list">
+            <li>Z/15 or Z/16 hardware</li>
+            <li>Minimal dependencies on other applications</li>
+            <li>Minimal dependencies on middleware</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Success Criteria -->
+  <section id="criteria" aria-labelledby="criteria-heading">
+    <div class="container">
+      <span class="section-tag reveal">Measuring Results</span>
+      <h2 id="criteria-heading" class="section-title reveal reveal-delay-1">
+        Example Success Criteria &amp; Metrics
+      </h2>
+      <p class="section-desc reveal reveal-delay-2">
+        Success criteria are defined collaboratively during the Solution Workshop.
+        Below are representative metrics across all three WCAz capabilities.
+      </p>
+      <p class="criteria-badge reveal reveal-delay-3">
+        Pre-Planning: Define scope · timeline · resources · project approach · select application · provision pilot environment
+      </p>
+      <div class="grid grid-3">
+        <div class="criteria-section reveal reveal-delay-1">
+          <h3>Understand (Application Discovery)</h3>
+          <ul role="list">
+            <li>Reduce developer time to visualize and document existing COBOL code</li>
+            <li>Reduce time to select and decide on services to modernize</li>
+            <li>Generate reports on complexity, dependencies, and change impacts</li>
+            <li>Identify unreferenced routines to optimize programs</li>
+          </ul>
+        </div>
+        <div class="criteria-section reveal reveal-delay-2">
+          <h3>Refactor</h3>
+          <ul role="list">
+            <li>Reduce developer time and effort in manually refactoring COBOL code</li>
+            <li>Reduce reliance on senior Java and COBOL developers</li>
+            <li>Optimize monolithic programs into modular COBOL business services</li>
+          </ul>
+        </div>
+        <div class="criteria-section reveal reveal-delay-3">
+          <h3>Transform (to Java)</h3>
+          <ul role="list">
+            <li>Increase developer productivity in transforming COBOL services to Java</li>
+            <li>Auto-generate Java programs with high accuracy using generative AI</li>
+            <li>Create 1:1 functional validation between COBOL and Java</li>
+            <li>Reduce risk of inaccurate functional transformation</li>
+          </ul>
+        </div>
+      </div>
+      <div class="outcome-tags reveal reveal-delay-4" role="list" aria-label="Key business outcomes">
+        <span class="outcome-tag" role="listitem" data-tooltip="Faster developer workflows end-to-end">Enhanced Developer Productivity</span>
+        <span class="outcome-tag" role="listitem" data-tooltip="Modernize faster, respond quicker to market">Increased Business Agility</span>
+        <span class="outcome-tag" role="listitem" data-tooltip="Do more with your existing teams">Operational Efficiency</span>
+        <span class="outcome-tag" role="listitem" data-tooltip="AI-validated functional equivalence">Lower Transformation Risk</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─── Footer ────────────────────────────────────────────────────── -->
+<footer role="contentinfo" aria-label="Site footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">
+          <svg viewBox="0 0 40 16" fill="none" aria-hidden="true" focusable="false">
+            <rect x="0"  y="0"   width="40" height="2"  fill="#fff"/>
+            <rect x="3"  y="3.5" width="34" height="2"  fill="#fff"/>
+            <rect x="3"  y="7"   width="34" height="2"  fill="#fff"/>
+            <rect x="0"  y="10.5"width="40" height="2"  fill="#fff"/>
+            <rect x="3"  y="14"  width="13" height="2"  fill="#fff"/>
+            <rect x="24" y="14"  width="13" height="2"  fill="#fff"/>
+          </svg>
+          <span>IBM Watson Code Assistant for Z</span>
+        </div>
+        <p>A no-cost IBM generative AI pilot program to prove the value of COBOL modernization
+           with watsonx on IBM Z infrastructure.</p>
+        <span class="badge">IBM CONFIDENTIAL — FOR PILOT DISCUSSION PURPOSES ONLY</span>
+      </div>
+      <div>
+        <p style="font-size:0.8125rem; margin-bottom:1rem;">
+          <strong style="color:#fff;">IBM Client Engineering</strong><br>
+          April 2024 · © IBM Corporation
+        </p>
+        <p style="font-size:0.8125rem;">
+          Supported by IBM product &amp; research teams in 50+ countries.
+          Backed by 1,000+ AI Engineers and 100s of domain experts.
+        </p>
+      </div>
+    </div>
+    <p class="footer-copyright">
+      © 2024 IBM Corporation. All rights reserved. IBM, the IBM logo, watsonx, and Watson Code
+      Assistant for Z are trademarks of International Business Machines Corporation.
+    </p>
+  </div>
+</footer>
+
+<!-- Made with IBM Bob -->
+<div style="text-align:center;padding:0.75rem;font-size:0.75rem;color:#8d8d8d;border-top:1px solid #e0e0e0;background:#fff;">
+  Made with IBM Bob
+</div>
+
+<!-- ─── JavaScript ─────────────────────────────────────────────────── -->
+<script>
+/* ── Scroll Reveal ─────────────────────────────────────────────────── */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ── Active Nav ────────────────────────────────────────────────────── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav[aria-label="Primary navigation"] a');
+const navObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(a => a.classList.remove('active'));
+      const link = document.querySelector(`nav a[href="#${e.target.id}"]`);
+      if (link) link.classList.add('active');
+    }
+  });
+}, { threshold: 0.4 });
+sections.forEach(s => navObserver.observe(s));
+
+/* ── Tab System ────────────────────────────────────────────────────── */
+const tabs         = document.querySelectorAll('[role="tab"]');
+const panels       = document.querySelectorAll('[role="tabpanel"]');
+const progressSteps = document.querySelectorAll('.progress-step');
+const connectors   = document.querySelectorAll('.progress-connector');
+
+function activateTab(index) {
+  tabs.forEach((t, i) => {
+    const active = i === index;
+    t.setAttribute('aria-selected', active ? 'true' : 'false');
+    t.tabIndex = active ? 0 : -1;
+  });
+  panels.forEach((p, i) => p.classList.toggle('active', i === index));
+  progressSteps.forEach((s, i) => {
+    s.classList.remove('active', 'done');
+    if (i < index)   s.classList.add('done');
+    if (i === index) s.classList.add('active');
+  });
+  connectors.forEach((c, i) => {
+    c.style.background = i < index ? 'var(--ibm-blue-80)' : 'var(--ibm-gray-70)';
+  });
+}
+
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => activateTab(i));
+  tab.addEventListener('keydown', (e) => {
+    let next = i;
+    if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+    if (e.key === 'ArrowLeft')  next = (i - 1 + tabs.length) % tabs.length;
+    if (e.key === 'Home')       next = 0;
+    if (e.key === 'End')        next = tabs.length - 1;
+    if (next !== i) {
+      e.preventDefault();
+      activateTab(next);
+      tabs[next].focus();
+    }
+  });
+});
+</script>
+</body>
+</html>
